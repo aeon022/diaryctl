@@ -128,14 +128,22 @@ func BuildEntryBody(
 		sb.WriteString("_No commits today._\n\n")
 	}
 
-	sb.WriteString("## Context\n")
-	sb.WriteString("<!-- AI: Read everything above and write a narrative diary entry.\n")
-	sb.WriteString("     What was the main focus? What was hard? What felt good? What did you learn?\n")
-	sb.WriteString("     Keep it personal, like a real developer diary. 2-3 paragraphs. -->\n\n")
-	sb.WriteString("## Reflection\n")
-	sb.WriteString("<!-- What did you learn today? What would you do differently? -->\n\n")
-	sb.WriteString("## Tomorrow\n")
-	sb.WriteString("<!-- What's the plan? -->\n")
+	sb.WriteString(emptySections)
 
 	return sb.String()
+}
+
+// emptySections close the template: one part for the AI, two for the user.
+const emptySections = "## Context\n" +
+	"<!-- AI: Read everything above and write a narrative diary entry.\n" +
+	"     What was the main focus? What was hard? What felt good? What did you learn?\n" +
+	"     Keep it personal, like a real developer diary. 2-3 paragraphs. -->\n\n" +
+	"## Reflection\n" +
+	"<!-- What did you learn today? What would you do differently? -->\n\n" +
+	"## Tomorrow\n" +
+	"<!-- What's the plan? -->\n"
+
+// IsUnfilled reports whether nobody has written into the template yet.
+func IsUnfilled(body string) bool {
+	return strings.HasSuffix(strings.TrimSpace(body), strings.TrimSpace(emptySections))
 }
