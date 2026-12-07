@@ -24,7 +24,7 @@ func WriteBack(date time.Time, body string) error {
 	}
 
 	filename := filepath.Join(folder, date.Format("2006-01-02")+".md")
-	return os.WriteFile(filename, []byte(body), 0644)
+	return os.WriteFile(filename, []byte(body), 0o600)
 }
 
 func readVaultPath() (string, error) {

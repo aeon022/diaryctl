@@ -83,7 +83,7 @@ Examples:
 					return fmt.Errorf("rendering pdf: %w", err)
 				}
 			}
-			if err := os.WriteFile(out, data, 0o644); err != nil {
+			if err := os.WriteFile(out, data, 0o600); err != nil {
 				return fmt.Errorf("write %s: %w", out, err)
 			}
 			fmt.Fprintf(os.Stderr, "Wrote %s\n", out)

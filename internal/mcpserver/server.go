@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/aeon022/diaryctl/internal/actlog"
+	"strings"
 	"time"
 
 	"github.com/aeon022/diaryctl/internal/diary"
@@ -53,7 +54,8 @@ func Serve() error {
 	// 3. write_diary_entry
 	srv.AddTool(
 		mcp.NewTool("write_diary_entry",
-			mcp.WithDescription("Saves or overwrites the diary entry for a given date. Sets the generated flag to true."),
+			mcp.WithDescription("Saves the diary entry for a date. An existing entry is only replaced with confirm=true, after the user approved it."),
+			mcp.WithBoolean("confirm", mcp.Description("Replace an existing entry")),
 			mcp.WithString("date",
 				mcp.Description("Date in YYYY-MM-DD format. Defaults to today."),
 			),
@@ -227,6 +229,14 @@ func handleWriteDiaryEntry(_ context.Context, req mcp.CallToolRequest) (*mcp.Cal
 		return toolError(err), nil
 	}
 	defer s.Close()
+
+	old, err := s.GetEntry(date)
+	if err != nil {
+		return toolError(err), nil
+	}
+	if old != nil && strings.TrimSpace(old.Body) != "" && !req.GetBool("confirm", false) {
+		return toolError(fmt.Errorf("an entry for %s exists: show it to the user, then set confirm=true to replace it", date.Format("2006-01-02"))), nil
+	}
 
 	if err := s.SaveEntry(date, body, true); err != nil {
 		return toolError(err), nil

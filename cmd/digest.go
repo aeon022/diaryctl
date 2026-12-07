@@ -125,7 +125,7 @@ commit stats per day plus each day's diary entry, if one exists.`,
 			if out == "" {
 				out = "digest." + digestFormat
 			}
-			if err := os.WriteFile(out, data, 0o644); err != nil {
+			if err := os.WriteFile(out, data, 0o600); err != nil {
 				return fmt.Errorf("write %s: %w", out, err)
 			}
 			fmt.Fprintf(os.Stderr, "Wrote digest → %s\n", out)
