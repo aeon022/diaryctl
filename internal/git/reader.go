@@ -72,8 +72,8 @@ func repoCommits(repo models.Repo, since, until string) ([]models.CommitStat, er
 		}
 		commits = append(commits, models.CommitStat{
 			Hash:      parts[0][:min(7, len(parts[0]))],
-			Message:   parts[1],
-			Author:    parts[2],
+			Message:   clean(parts[1]),
+			Author:    clean(parts[2]),
 			Timestamp: ts,
 			RepoName:  repo.Name,
 		})
