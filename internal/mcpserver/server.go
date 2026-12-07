@@ -234,7 +234,8 @@ func handleWriteDiaryEntry(_ context.Context, req mcp.CallToolRequest) (*mcp.Cal
 	if err != nil {
 		return toolError(err), nil
 	}
-	if old != nil && strings.TrimSpace(old.Body) != "" && !req.GetBool("confirm", false) {
+	// the daemon saves a template for Claude to fill in; replacing that is the normal flow
+	if old != nil && strings.TrimSpace(old.Body) != "" && !strings.Contains(old.Body, "<!-- AI: Read everything above") && !req.GetBool("confirm", false) {
 		return toolError(fmt.Errorf("an entry for %s exists: show it to the user, then set confirm=true to replace it", date.Format("2006-01-02"))), nil
 	}
 
