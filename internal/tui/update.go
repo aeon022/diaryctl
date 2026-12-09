@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/aeon022/diaryctl/internal/actlog"
 	"github.com/aeon022/missionctl-core/activity"
+	"github.com/aeon022/missionctl-core/theme"
 	"os/exec"
 	"strings"
 	"time"
@@ -26,7 +27,7 @@ import (
 // ── Init ──────────────────────────────────────────────────────────────────────
 
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(cmdLoadEntries(m.store), cmdLoadRepos(m.store), cmdAnimTick(), m.sp.Tick)
+	return tea.Batch(theme.WatchCmd(), cmdLoadEntries(m.store), cmdLoadRepos(m.store), cmdAnimTick(), m.sp.Tick)
 }
 
 // cmdRestoreEntry re-saves a deleted entry with its original date/body —
@@ -191,6 +192,9 @@ func waitForAI(ch chan ai.StreamResult) tea.Cmd {
 // ── Update ────────────────────────────────────────────────────────────────────
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if c, ok := theme.Watch(msg); ok {
+		return m, c
+	}
 	switch msg := msg.(type) {
 
 	case tea.FocusMsg:
